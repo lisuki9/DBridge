@@ -1,0 +1,38 @@
+{
+  "defaultConnection": "production",
+  "defaults": {
+    "ssl": true,
+    "sslRejectUnauthorized": true,
+    "poolSize": 4,
+    "selectLimit": 1000,
+    "maxResultRows": 200,
+    "queryTimeoutMs": 30000
+  },
+  "connections": {
+    "production": {
+      "host": "db.example.com",
+      "port": 3306,
+      "user": "readonly_user",
+      "passwordFile": "~/.secrets/mysql_prod_password.txt",
+      "database": "myapp",
+      "ssl": true,
+      "sslCaPath": "~/.secrets/ca-cert.pem"
+    },
+    "staging": {
+      "host": "staging-db.example.com",
+      "port": 3306,
+      "user": "readonly_user",
+      "passwordFile": "~/.secrets/mysql_staging_password.txt",
+      "database": "myapp_staging",
+      "ssl": true
+    },
+    "development": {
+      "host": "localhost",
+      "port": 3306,
+      "user": "dev_user",
+      "password": "dev_password_here",
+      "database": "myapp_dev",
+      "ssl": false
+    }
+  }
+}

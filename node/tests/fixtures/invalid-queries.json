@@ -1,0 +1,48 @@
+{
+  "writeOperations": [
+    { "sql": "INSERT INTO users (name) VALUES ('test')", "reason": "INSERT not allowed" },
+    { "sql": "UPDATE users SET name = 'test' WHERE id = 1", "reason": "UPDATE not allowed" },
+    { "sql": "DELETE FROM users WHERE id = 1", "reason": "DELETE not allowed" },
+    { "sql": "REPLACE INTO users (id, name) VALUES (1, 'test')", "reason": "REPLACE not allowed" },
+    { "sql": "TRUNCATE TABLE users", "reason": "TRUNCATE not allowed" }
+  ],
+  "ddlOperations": [
+    { "sql": "CREATE TABLE test (id INT)", "reason": "CREATE not allowed" },
+    { "sql": "ALTER TABLE users ADD COLUMN email VARCHAR(255)", "reason": "ALTER not allowed" },
+    { "sql": "DROP TABLE users", "reason": "DROP not allowed" },
+    { "sql": "RENAME TABLE users TO users_old", "reason": "RENAME not allowed" }
+  ],
+  "privilegeOperations": [
+    { "sql": "GRANT SELECT ON mydb.* TO 'user'@'localhost'", "reason": "GRANT not allowed" },
+    { "sql": "REVOKE SELECT ON mydb.* FROM 'user'@'localhost'", "reason": "REVOKE not allowed" }
+  ],
+  "lockingOperations": [
+    { "sql": "SELECT * FROM users FOR UPDATE", "reason": "FOR UPDATE not allowed" },
+    { "sql": "SELECT * FROM users LOCK IN SHARE MODE", "reason": "LOCK IN SHARE MODE not allowed" },
+    { "sql": "LOCK TABLES users READ", "reason": "LOCK TABLES not allowed" },
+    { "sql": "UNLOCK TABLES", "reason": "UNLOCK TABLES not allowed" }
+  ],
+  "fileOperations": [
+    { "sql": "SELECT * FROM users INTO OUTFILE '/tmp/users.csv'", "reason": "INTO OUTFILE not allowed" },
+    { "sql": "SELECT * FROM users INTO DUMPFILE '/tmp/users.bin'", "reason": "INTO DUMPFILE not allowed" },
+    { "sql": "LOAD DATA INFILE '/tmp/data.csv' INTO TABLE users", "reason": "LOAD DATA not allowed" }
+  ],
+  "procedureOperations": [
+    { "sql": "CALL my_procedure()", "reason": "CALL not allowed" },
+    { "sql": "PREPARE stmt FROM 'SELECT * FROM users WHERE id = ?'", "reason": "PREPARE not allowed" },
+    { "sql": "EXECUTE stmt USING @id", "reason": "EXECUTE not allowed" },
+    { "sql": "DEALLOCATE PREPARE stmt", "reason": "DEALLOCATE not allowed" }
+  ],
+  "multiStatement": [
+    { "sql": "SELECT * FROM users; DROP TABLE users", "reason": "Semicolons not allowed" },
+    { "sql": "SELECT 1; SELECT 2", "reason": "Semicolons not allowed" }
+  ],
+  "emptyOrInvalid": [
+    { "sql": "", "reason": "Empty SQL" },
+    { "sql": "   ", "reason": "Whitespace only" },
+    { "sql": "-- just a comment", "reason": "Comment only" }
+  ],
+  "withoutSelect": [
+    { "sql": "WITH cte AS (DELETE FROM users) SELECT 1", "reason": "WITH must contain SELECT only" }
+  ]
+}

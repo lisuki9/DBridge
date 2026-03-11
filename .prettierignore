@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-electron
+release
+out
+build
+electron/mcp-server-bundle
+**/*.min.js
+package-lock.json
+

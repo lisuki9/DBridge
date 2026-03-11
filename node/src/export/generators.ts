@@ -1,0 +1,300 @@
+/**
+ * Configuration Export Generators
+ * Generate MCP configuration for different platforms (Kiro, Claude, Codex)
+ */
+import path from 'node:path';
+import os from 'node:os';
+import fs from 'node:fs';
+import type { Profile, Connection } from '../storage/index.js';
+
+export interface ExportOptions {
+  profile: Profile;
+  serverPath: string;
+  configDbPath: string;
+  masterKeyFile: string;
+}
+
+export interface KiroMcpConfig {
+  name: string;
+  command: string;
+  args: string[];
+  env: Record<string, string>;
+}
+
+export interface ClaudeMcpConfig {
+  mcpServers: Record<
+    string,
+    {
+      command: string;
+      args: string[];
+      env: Record<string, string>;
+    }
+  >;
+}
+
+// Codex uses TOML config (e.g. ~/.codex/config.toml).
+export type CodexMcpConfig = string;
+
+/**
+ * Get default paths based on platform
+ */
+export function getDefaultPaths() {
+  const platform = process.platform;
+  let configDir: string;
+  let legacyDir: string;
+
+  if (platform === 'darwin') {
+    configDir = path.join(os.homedir(), 'Library', 'Application Support', 'DBridge');
+    legacyDir = path.join(os.homedir(), 'Library', 'Application Support', 'MCP MySQL Manager');
+  } else if (platform === 'win32') {
+    const appData = process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming');
+    configDir = path.join(appData, 'DBridge');
+    legacyDir = path.join(appData, 'MCP MySQL Manager');
+  } else {
+    configDir = path.join(os.homedir(), '.config', 'dbridge');
+    legacyDir = path.join(os.homedir(), '.config', 'mcp-mysql-manager');
+  }
+
+  const configDb = path.join(configDir, 'config.db');
+  const legacyDb = path.join(legacyDir, 'config.db');
+  if (!fs.existsSync(configDb) && fs.existsSync(legacyDb)) {
+    fs.mkdirSync(configDir, { recursive: true, mode: 0o700 });
+    for (const file of ['config.db', 'master.key']) {
+      const src = path.join(legacyDir, file);
+      const dst = path.join(configDir, file);
+      if (fs.existsSync(src) && !fs.existsSync(dst)) {
+        fs.copyFileSync(src, dst);
+      }
+    }
+  }
+
+  return {
+    configDir,
+    database: path.join(configDir, 'config.db'),
+    masterKey: path.join(configDir, 'master.key'),
+    logs: path.join(configDir, 'logs'),
+    exports: path.join(configDir, 'exports'),
+  };
+}
+
+/**
+ * Generate environment variables for MCP server
+ */
+function generateEnv(options: ExportOptions): Record<string, string> {
+  return {
+    MCP_CONFIG_DB: options.configDbPath,
+    MCP_PROFILE: options.profile.name,
+    MCP_MASTER_KEY_FILE: options.masterKeyFile,
+  };
+}
+
+/**
+ * Generate server name from profile
+ */
+function generateServerName(profile: Profile): string {
+  return `mysql-${profile.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}`;
+}
+
+function normalizePathForToml(value: string): string {
+  // Use forward slashes in paths for TOML compatibility on Windows
+  return value.replace(/\\/g, '/');
+}
+
+function escapeTomlString(value: string): string {
+  // TOML basic strings use backslash escapes.
+  return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+
+function tomlString(value: string): string {
+  return `"${escapeTomlString(value)}"`;
+}
+
+function tomlStringArray(values: string[]): string {
+  return `[${values.map(tomlString).join(', ')}]`;
+}
+
+/**
+ * Generate Kiro MCP configuration
+ */
+export function generateKiroConfig(options: ExportOptions): KiroMcpConfig {
+  return {
+    name: generateServerName(options.profile),
+    command: 'node',
+    args: [options.serverPath],
+    env: generateEnv(options),
+  };
+}
+
+/**
+ * Generate Kiro MCP configuration array (for multiple profiles)
+ */
+export function generateKiroConfigArray(
+  profiles: Profile[],
+  baseOptions: Omit<ExportOptions, 'profile'>,
+): KiroMcpConfig[] {
+  return profiles.map((profile) => generateKiroConfig({ ...baseOptions, profile }));
+}
+
+/**
+ * Generate Claude Desktop MCP configuration
+ */
+export function generateClaudeConfig(options: ExportOptions): ClaudeMcpConfig {
+  const serverName = generateServerName(options.profile);
+  return {
+    mcpServers: {
+      [serverName]: {
+        command: 'node',
+        args: [options.serverPath],
+        env: generateEnv(options),
+      },
+    },
+  };
+}
+
+/**
+ * Generate Claude Desktop MCP configuration for multiple profiles
+ */
+export function generateClaudeConfigMultiple(
+  profiles: Profile[],
+  baseOptions: Omit<ExportOptions, 'profile'>,
+): ClaudeMcpConfig {
+  const mcpServers: ClaudeMcpConfig['mcpServers'] = {};
+
+  for (const profile of profiles) {
+    const serverName = generateServerName(profile);
+    mcpServers[serverName] = {
+      command: 'node',
+      args: [baseOptions.serverPath],
+      env: generateEnv({ ...baseOptions, profile }),
+    };
+  }
+
+  return { mcpServers };
+}
+
+/**
+ * Generate Codex MCP configuration
+ */
+export function generateCodexConfig(options: ExportOptions): CodexMcpConfig {
+  const serverName = generateServerName(options.profile);
+  const env = generateEnv(options);
+
+  let toml = '# MCP Servers generated by DBridge\n';
+  toml += `\n[mcp_servers.${serverName}]\n`;
+  toml += `command = "node"\n`;
+  toml += `args = ${tomlStringArray([normalizePathForToml(options.serverPath)])}\n`;
+  const envParts = Object.entries(env).map(
+    ([key, value]) => `${key} = ${tomlString(normalizePathForToml(value))}`,
+  );
+  toml += `env = { ${envParts.join(', ')} }\n`;
+  toml += `startup_timeout_ms = 20_000\n`;
+  return toml;
+}
+
+/**
+ * Generate Codex MCP configuration for multiple profiles
+ */
+export function generateCodexConfigMultiple(
+  profiles: Profile[],
+  baseOptions: Omit<ExportOptions, 'profile'>,
+): CodexMcpConfig {
+  let toml = '# MCP Servers generated by DBridge\n';
+
+  for (const profile of profiles) {
+    const serverName = generateServerName(profile);
+    const env = generateEnv({ ...baseOptions, profile });
+
+    toml += `\n[mcp_servers.${serverName}]\n`;
+    toml += `command = "node"\n`;
+    toml += `args = ${tomlStringArray([normalizePathForToml(baseOptions.serverPath)])}\n`;
+    const envParts = Object.entries(env).map(
+      ([key, value]) => `${key} = ${tomlString(normalizePathForToml(value))}`,
+    );
+    toml += `env = { ${envParts.join(', ')} }\n`;
+    toml += `startup_timeout_ms = 20_000\n`;
+  }
+
+  return toml;
+}
+
+/**
+ * Generate configuration for a specific platform
+ */
+export function generateConfig(
+  platform: 'kiro' | 'claude' | 'codex',
+  options: ExportOptions,
+): KiroMcpConfig | ClaudeMcpConfig | CodexMcpConfig {
+  switch (platform) {
+    case 'kiro':
+      return generateKiroConfig(options);
+    case 'claude':
+      return generateClaudeConfig(options);
+    case 'codex':
+      return generateCodexConfig(options);
+    default:
+      throw new Error(`Unknown platform: ${platform}`);
+  }
+}
+
+/**
+ * Format configuration as JSON string
+ */
+export function formatConfig(config: unknown, pretty: boolean = true): string {
+  if (typeof config === 'string') return config;
+  return pretty ? JSON.stringify(config, null, 2) : JSON.stringify(config);
+}
+
+/**
+ * Get platform-specific config file path
+ */
+export function getPlatformConfigPath(
+  platform: 'kiro' | 'claude' | 'claude-code' | 'claude-desktop' | 'codex',
+): string {
+  const home = os.homedir();
+
+  switch (platform) {
+    case 'kiro':
+      // Kiro: ~/.kiro/settings/mcp.json (global) or <project>/.kiro/settings/mcp.json (project)
+      return path.join(home, '.kiro', 'settings', 'mcp.json');
+    case 'claude-code':
+      // Claude Code (CLI): ~/.claude/settings.json
+      return path.join(home, '.claude', 'settings.json');
+    case 'claude':
+    case 'claude-desktop':
+      // Claude Desktop config location varies by OS
+      if (process.platform === 'darwin') {
+        return path.join(
+          home,
+          'Library',
+          'Application Support',
+          'Claude',
+          'claude_desktop_config.json',
+        );
+      } else if (process.platform === 'win32') {
+        return path.join(process.env.APPDATA || '', 'Claude', 'claude_desktop_config.json');
+      } else {
+        return path.join(home, '.config', 'Claude', 'claude_desktop_config.json');
+      }
+    case 'codex':
+      // Codex uses ~/.codex/config.toml (see https://developers.openai.com/codex/config-basic/)
+      return path.join(home, '.codex', 'config.toml');
+    default:
+      throw new Error(`Unknown platform: ${platform}`);
+  }
+}
+
+/**
+ * Generate connection summary for display
+ */
+export function generateConnectionSummary(connections: Connection[]): string {
+  if (connections.length === 0) {
+    return 'No connections configured';
+  }
+
+  const lines = connections.map((conn) => {
+    const ssl = conn.sslEnabled ? ' (SSL)' : '';
+    return `  - ${conn.name}: ${conn.username}@${conn.host}:${conn.port}/${conn.database || '*'}${ssl}`;
+  });
+
+  return lines.join('\n');
+}

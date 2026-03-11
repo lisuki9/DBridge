@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+out/
+build/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Local AI tool configs
+.claude/
+.kiro/
+.codex/
+
+# Environment files (except example)
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# Database files
+*.db
+*.sqlite
+
+# Key files
+*.key
+*.pem
+
+# Electron builder output
+release/
+dist-electron/
+electron/dist-electron/
+/.npm-cache

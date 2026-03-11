@@ -1,0 +1,35 @@
+{
+  "valid": [
+    "SELECT * FROM users",
+    "SELECT id, name FROM users WHERE id = 1",
+    "SELECT COUNT(*) FROM orders",
+    "SELECT u.name, o.total FROM users u JOIN orders o ON u.id = o.user_id",
+    "SELECT * FROM products WHERE price > 100 ORDER BY price DESC LIMIT 10",
+    "SHOW DATABASES",
+    "SHOW TABLES",
+    "SHOW TABLES FROM mydb",
+    "SHOW CREATE TABLE users",
+    "SHOW COLUMNS FROM users",
+    "SHOW INDEX FROM users",
+    "DESCRIBE users",
+    "DESC users",
+    "EXPLAIN SELECT * FROM users",
+    "EXPLAIN FORMAT=JSON SELECT * FROM users WHERE id = 1",
+    "WITH cte AS (SELECT * FROM users) SELECT * FROM cte",
+    "WITH RECURSIVE cte AS (SELECT 1 AS n UNION ALL SELECT n+1 FROM cte WHERE n < 10) SELECT * FROM cte",
+    "SELECT * FROM users WHERE name LIKE '%test%'",
+    "SELECT * FROM users WHERE id IN (1, 2, 3)",
+    "SELECT * FROM users WHERE created_at BETWEEN '2024-01-01' AND '2024-12-31'",
+    "SELECT DISTINCT category FROM products",
+    "SELECT category, COUNT(*) as cnt FROM products GROUP BY category HAVING cnt > 5",
+    "SELECT * FROM (SELECT * FROM users) AS subquery",
+    "SELECT EXISTS(SELECT 1 FROM users WHERE id = 1)",
+    "SELECT CASE WHEN status = 1 THEN 'active' ELSE 'inactive' END FROM users"
+  ],
+  "validWithComments": [
+    "-- This is a comment\nSELECT * FROM users",
+    "# MySQL comment\nSELECT * FROM users",
+    "/* Block comment */ SELECT * FROM users",
+    "-- Comment 1\n-- Comment 2\nSELECT * FROM users"
+  ]
+}

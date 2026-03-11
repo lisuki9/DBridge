@@ -1,0 +1,67 @@
+{
+  "name": "dbridge",
+  "version": "0.3.0",
+  "private": true,
+  "description": "DBridge - Let AI query your database safely",
+  "workspaces": [
+    "common",
+    "node",
+    "electron"
+  ],
+  "scripts": {
+    "build": "npm run build -w node && npm run build -w electron",
+    "build:node": "npm run build -w node",
+    "build:electron": "npm run build -w electron",
+    "start": "npm run start -w node",
+    "dev:electron": "npm run dev -w electron",
+    "test": "npm run test -w node",
+    "typecheck": "npm run typecheck -w node && npm run typecheck -w electron",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "dist": "npm run dist -w electron",
+    "dist:mac": "npm run dist:mac -w electron",
+    "dist:win": "npm run dist:win -w electron",
+    "dist:linux": "npm run dist:linux -w electron"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lisuki9/DBridge.git"
+  },
+  "homepage": "https://github.com/lisuki9/DBridge#readme",
+  "bugs": {
+    "url": "https://github.com/lisuki9/DBridge/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mysql",
+    "postgresql",
+    "sqlite",
+    "mongodb",
+    "read-only",
+    "ai",
+    "claude",
+    "kiro",
+    "codex",
+    "database",
+    "security",
+    "model-context-protocol",
+    "dbridge"
+  ],
+  "author": "DBridge Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.2",
+    "@typescript-eslint/eslint-plugin": "^8.56.0",
+    "@typescript-eslint/parser": "^8.56.0",
+    "eslint": "^9.39.2",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "globals": "^17.3.0",
+    "prettier": "^3.8.1"
+  }
+}

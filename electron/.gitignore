@@ -1,0 +1,6 @@
+mcp-server-bundle/
+dist-electron/
+dist/
+*.dmg
+*.exe
+*.AppImage

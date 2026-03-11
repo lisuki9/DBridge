@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Background gradient: warm dark brown → near-black -->
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%"   stop-color="#2a1f14"/>
+      <stop offset="100%" stop-color="#0f0a06"/>
+    </linearGradient>
+
+    <!-- Brand gold gradient for the DB cylinders -->
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#d4a464"/>
+      <stop offset="100%" stop-color="#a57848"/>
+    </linearGradient>
+
+    <!-- Lighter gold for top ellipse highlight -->
+    <linearGradient id="goldTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#e8c080"/>
+      <stop offset="100%" stop-color="#c49050"/>
+    </linearGradient>
+
+    <!-- Lightning bolt gradient -->
+    <linearGradient id="bolt" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%"   stop-color="#ffe8b0"/>
+      <stop offset="100%" stop-color="#ffb830"/>
+    </linearGradient>
+
+    <!-- Subtle glow filter for the bolt -->
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="18" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Rounded-rect clip for the whole icon -->
+    <clipPath id="roundedBg">
+      <rect width="1024" height="1024" rx="224" ry="224"/>
+    </clipPath>
+  </defs>
+
+  <!-- ── Background ─────────────────────────────────────────────────────── -->
+  <rect width="1024" height="1024" rx="224" ry="224" fill="url(#bg)"/>
+
+  <!-- Subtle warm radial glow in the centre -->
+  <radialGradient id="centreGlow" cx="50%" cy="52%" r="46%">
+    <stop offset="0%"   stop-color="#a57848" stop-opacity="0.18"/>
+    <stop offset="100%" stop-color="#a57848" stop-opacity="0"/>
+  </radialGradient>
+  <rect width="1024" height="1024" rx="224" ry="224" fill="url(#centreGlow)"/>
+
+  <!-- ── Database cylinders (3 stacked discs) ───────────────────────────── -->
+  <!--
+       Centre X = 460  (shifted left to leave room for the bolt)
+       Ellipse rx=210, ry=52  →  wide flat disc look
+       Three discs stacked with 118 px gap
+  -->
+
+  <!-- Disc 3 (bottom) -->
+  <rect x="250" y="648" width="420" height="118" fill="url(#gold)" rx="6"/>
+  <ellipse cx="460" cy="648" rx="210" ry="52" fill="url(#goldTop)"/>
+  <ellipse cx="460" cy="766" rx="210" ry="52" fill="#8a6030"/>
+
+  <!-- Disc 2 (middle) -->
+  <rect x="250" y="530" width="420" height="118" fill="url(#gold)" rx="6"/>
+  <ellipse cx="460" cy="530" rx="210" ry="52" fill="url(#goldTop)"/>
+  <ellipse cx="460" cy="648" rx="210" ry="52" fill="#9a7038"/>
+
+  <!-- Disc 1 (top) -->
+  <rect x="250" y="412" width="420" height="118" fill="url(#gold)" rx="6"/>
+  <ellipse cx="460" cy="412" rx="210" ry="52" fill="url(#goldTop)"/>
+  <ellipse cx="460" cy="530" rx="210" ry="52" fill="#a87c42"/>
+
+  <!-- Top cap highlight line -->
+  <ellipse cx="460" cy="412" rx="210" ry="52" fill="none"
+           stroke="#e8c880" stroke-width="5" opacity="0.55"/>
+
+  <!-- ── Lightning bolt ─────────────────────────────────────────────────── -->
+  <!--
+       Positioned in the right half, overlapping the cylinders slightly.
+       Points form a classic zig-zag bolt.
+  -->
+  <polygon
+    points="
+      610,230
+      530,510
+      600,510
+      500,810
+      700,470
+      622,470
+      710,230
+    "
+    fill="url(#bolt)"
+    filter="url(#glow)"
+    opacity="0.97"
+  />
+
+  <!-- Thin inner highlight on the bolt for crispness -->
+  <polygon
+    points="
+      618,255
+      548,500
+      614,500
+      524,770
+      688,490
+      614,490
+      700,255
+    "
+    fill="none"
+    stroke="#fff8e0"
+    stroke-width="4"
+    opacity="0.35"
+  />
+</svg>
